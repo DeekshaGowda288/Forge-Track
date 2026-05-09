@@ -1,0 +1,2 @@
+Logged in: nischay@theboringpeople.in 00000000-0000-0000-0000-000000000001
+Profile DB: Could not find the table 'public.users' in the schema cache
