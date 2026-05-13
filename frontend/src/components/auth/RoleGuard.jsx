@@ -6,6 +6,7 @@ export default function RoleGuard({ children, allowedRoles }) {
   const { session, role, loading } = useAuth();
   const location = useLocation();
 
+  // In Demo mode, we bypass the session and role checks
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-void text-secondary font-body">
@@ -14,14 +15,9 @@ export default function RoleGuard({ children, allowedRoles }) {
     );
   }
 
-  if (!session) {
-    // Redirect to login but save the attempted url
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
+  // Always allow access for demo
+  return children ? children : <Outlet />;
 
-  if (allowedRoles && !allowedRoles.includes(role)) {
-    return <Navigate to="/403" replace />;
-  }
 
   return children ? children : <Outlet />;
 }

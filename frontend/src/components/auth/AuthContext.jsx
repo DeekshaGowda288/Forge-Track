@@ -9,34 +9,30 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch initial session
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
-      if (error) {
-        console.error("Auth session error:", error);
-        // If refresh token is invalid or not found, clear the stale session
-        if (error.message?.includes('Refresh Token Not Found') || error.status === 400) {
-          supabase.auth.signOut();
-        }
-        setLoading(false);
-        return;
-      }
+    // FOR DEMO: Set a dummy session and user immediately
+    const dummyUser = {
+      id: 'demo-user-id',
+      display_name: 'Admin Mentor',
+      email: 'mentor@forgetrack.demo',
+      role: 'mentor',
+      avatar_url: null
+    };
 
-      setSession(session);
-      if (session?.user) {
-        fetchUserProfile(session.user.id);
-      } else {
-        setLoading(false);
-      }
-    });
+    const dummySession = {
+      user: dummyUser,
+      access_token: 'demo-token',
+      expires_at: Math.floor(Date.now() / 1000) + 3600
+    };
 
-    // Listen for auth changes
+    setSession(dummySession);
+    setUser(dummyUser);
+    setLoading(false);
+
+    // We still keep the listeners but they won't interfere much with the dummy state
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setSession(session);
-      if (session?.user) {
+      if (session) {
+        setSession(session);
         fetchUserProfile(session.user.id);
-      } else {
-        setUser(null);
-        setLoading(false);
       }
     });
 
@@ -44,6 +40,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const fetchUserProfile = async (userId) => {
+    if (userId === 'demo-user-id') return; // Skip for demo user
+    
     try {
       const { data, error } = await supabase
         .from('users')
@@ -53,10 +51,6 @@ export function AuthProvider({ children }) {
         
       if (error) {
         console.error("Error fetching user profile:", error);
-        // If user profile is not found (maybe deleted from DB), sign out
-        if (error.code === 'PGRST116') {
-          supabase.auth.signOut();
-        }
       } else {
         setUser(data);
       }
@@ -68,22 +62,27 @@ export function AuthProvider({ children }) {
   };
 
   const signOut = async () => {
+    // For demo, we just clear the local state
+    setSession(null);
+    setUser(null);
+    // Also try to sign out from supabase if possible
     await supabase.auth.signOut();
   };
 
   const value = {
     session,
     user,
-    role: user?.role || null,
+    role: user?.role || 'mentor', // Default to mentor for demo
     loading,
     signOut
   };
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
+
 }
 
 export const useAuth = () => {

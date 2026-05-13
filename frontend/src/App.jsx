@@ -23,15 +23,9 @@ import StudentMaterials from './pages/student/StudentMaterials';
 
 // A simple redirect component for the root path '/'
 function RootRedirect() {
-  const { session, role, loading } = useAuth();
-  
-  if (loading) return null;
-  if (!session) return <Navigate to="/login" replace />;
-  if (role === 'mentor') return <Navigate to="/dashboard" replace />;
-  if (role === 'student') return <Navigate to="/me/attendance" replace />;
-  
-  return <Navigate to="/login" replace />;
+  return <Navigate to="/dashboard" replace />;
 }
+
 
 function App() {
   return (
